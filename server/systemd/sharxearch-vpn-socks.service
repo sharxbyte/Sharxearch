@@ -1,0 +1,13 @@
+[Unit]
+Description=Sharxearch SOCKS5 proxy inside the VPN namespace
+BindsTo=sharxearch-vpn.service
+After=sharxearch-vpn.service
+
+[Service]
+ExecStart=/usr/sbin/ip netns exec searchvpn /usr/bin/microsocks -i 10.200.0.2 -p 1080
+Restart=on-failure
+DynamicUser=false
+NoNewPrivileges=true
+
+[Install]
+WantedBy=sharxearch-vpn.service

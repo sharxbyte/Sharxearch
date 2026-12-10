@@ -1,0 +1,31 @@
+# Bound to 127.0.0.1 only. The "vpn" profile adds a second instance that egresses via the VPN.
+services:
+  searxng:
+    image: docker.io/searxng/searxng:latest
+    profiles: ["direct", "vpn"]
+    restart: unless-stopped
+    ports: ["127.0.0.1:38520:8080"]
+    volumes: ["./settings.yml:/etc/searxng/settings.yml:ro"]
+    environment:
+      SEARXNG_BASE_URL: "http://127.0.0.1:38520/"
+    dns: [9.9.9.9, 149.112.112.112]
+    mem_limit: 512m
+    cap_drop: [ALL]
+    cap_add: [CHOWN, SETGID, SETUID]
+    logging: {driver: json-file, options: {max-size: "1m", max-file: "1"}}
+  # Same engine, but every outbound request goes through the VPN namespace via SOCKS
+  # (socks5h = DNS is resolved on the VPN side too). Container DNS points at nothing reachable,
+  # so a request that somehow bypasses the proxy can't even resolve a name.
+  searxng-vpn:
+    image: docker.io/searxng/searxng:latest
+    profiles: ["vpn"]
+    restart: unless-stopped
+    ports: ["127.0.0.1:38522:8080"]
+    volumes: ["./settings-vpn.yml:/etc/searxng/settings.yml:ro"]
+    environment:
+      SEARXNG_BASE_URL: "http://127.0.0.1:38522/"
+    dns: [10.200.0.2]
+    mem_limit: 512m
+    cap_drop: [ALL]
+    cap_add: [CHOWN, SETGID, SETUID]
+    logging: {driver: json-file, options: {max-size: "1m", max-file: "1"}}

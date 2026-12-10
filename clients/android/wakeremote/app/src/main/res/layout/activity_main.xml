@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true"
+    android:fitsSystemWindows="true">
+<LinearLayout
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:padding="24dp">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:text="WakeRemote" android:textSize="26sp" android:textStyle="bold" />
+        <Button android:id="@+id/btnSettings" style="?android:attr/borderlessButtonStyle"
+            android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Pair" />
+    </LinearLayout>
+
+    <TextView android:id="@+id/txtTarget" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginBottom="20dp" android:alpha="0.7" android:text="Not paired" />
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical" android:paddingVertical="8dp">
+        <View android:id="@+id/dotHost" android:layout_width="18dp" android:layout_height="18dp" android:background="@drawable/dot" />
+        <TextView android:id="@+id/txtHost" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginStart="14dp" android:textSize="18sp" android:text="PC online" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical" android:paddingVertical="8dp">
+        <View android:id="@+id/dotNet" android:layout_width="18dp" android:layout_height="18dp" android:background="@drawable/dot" />
+        <TextView android:id="@+id/txtNet" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginStart="14dp" android:textSize="18sp" android:text="PC internet" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical" android:paddingVertical="8dp">
+        <View android:id="@+id/dotTv" android:layout_width="18dp" android:layout_height="18dp" android:background="@drawable/dot" />
+        <TextView android:id="@+id/txtTv" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginStart="14dp" android:textSize="18sp" android:text="TeamViewer running" />
+    </LinearLayout>
+
+    <Button android:id="@+id/btnWake" android:layout_width="match_parent" android:layout_height="72dp"
+        android:layout_marginTop="28dp" android:backgroundTint="@color/accent" android:textColor="#FFFFFF"
+        android:textSize="17sp" android:textStyle="bold" android:text="Wake the PC for remote access" />
+
+    <TextView android:id="@+id/txtMsg" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="16dp" android:textSize="15sp" />
+
+    <Button android:id="@+id/btnOpenTv" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" android:text="Open TeamViewer" android:visibility="gone" />
+    <Button android:id="@+id/btnCloseTv" style="?android:attr/borderlessButtonStyle"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="4dp" android:text="Close TeamViewer on the PC" android:visibility="gone" />
+    <Button android:id="@+id/btnTailscale" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" android:text="Open Tailscale" android:visibility="gone" />
+
+    <TextView android:id="@+id/txtLast" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="20dp" android:alpha="0.6" android:textSize="13sp" />
+</LinearLayout>
+</ScrollView>

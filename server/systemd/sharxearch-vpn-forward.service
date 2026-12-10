@@ -1,0 +1,13 @@
+[Unit]
+Description=Expose the VPN SOCKS proxy on 127.0.0.1:38521 (for VPN-locked browser tabs)
+BindsTo=sharxearch-vpn-socks.service
+After=sharxearch-vpn-socks.service
+
+[Service]
+User=sharxearch
+ExecStart=/usr/bin/socat TCP-LISTEN:38521,bind=127.0.0.1,reuseaddr,fork TCP:10.200.0.2:1080
+Restart=on-failure
+NoNewPrivileges=true
+
+[Install]
+WantedBy=sharxearch-vpn.service

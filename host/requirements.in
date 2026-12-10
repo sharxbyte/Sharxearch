@@ -1,0 +1,5 @@
+cryptography>=42
+pypdf>=4.0
+pywin32>=306
+Send2Trash>=1.8
+qrcode>=7.4

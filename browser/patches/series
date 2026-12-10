@@ -1,0 +1,3 @@
+# Sharxearch patch series, applied after ungoogled-chromium + its Windows patches.
+# Paths are relative to browser/patches/. Generated against the pinned upstream tree
+# (see docs/browser-dev.md for the edit -> export workflow).

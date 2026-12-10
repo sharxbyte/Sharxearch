@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ok">#2EAF62</color>
+    <color name="bad">#E06C6C</color>
+    <color name="unknown">#8B95A3</color>
+    <color name="busy">#E0A64A</color>
+    <color name="accent">#1F8A80</color>
+</resources>

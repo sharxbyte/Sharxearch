@@ -1,0 +1,41 @@
+name: tests
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.13"}
+      - run: pip install -r requirements.txt && python -m unittest discover -s tests
+        working-directory: server/orchestrator
+      - run: find server -name '*.sh' -print0 | xargs -0 -n1 bash -n
+  windows:
+    runs-on: windows-latest
+    strategy:
+      matrix: {python: ["3.10", "3.13"]}
+      fail-fast: false
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: "${{ matrix.python }}"}
+      - run: pip install --require-hashes -r host/requirements.txt
+      - run: python -m unittest test_agent
+        working-directory: host/wake-agent
+      - run: python tests/run_tests.py
+      - name: installer scripts parse, and the elevated step works and undoes itself
+        shell: powershell
+        run: .\tests\test_installer.ps1
+  phone-app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: {distribution: temurin, java-version: "21"}
+      - run: chmod +x gradlew && ./gradlew --no-daemon assembleDebug testDebugUnitTest
+        working-directory: clients/android/wakeremote

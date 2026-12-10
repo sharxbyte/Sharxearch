@@ -1,0 +1,12 @@
+# Sharxearch overrides, merged over upstream flags.windows.gn (same key = ours wins).
+is_official_build=true
+is_debug=false
+symbol_level=0
+blink_symbol_level=0
+v8_symbol_level=0
+enable_reporting=false
+enable_widevine=false
+use_unofficial_version_number=false
+google_api_key=""
+google_default_client_id=""
+google_default_client_secret=""

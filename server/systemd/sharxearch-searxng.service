@@ -1,0 +1,17 @@
+[Unit]
+Description=Sharxearch SearXNG metasearch containers
+After=docker.service network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=true
+WorkingDirectory=/opt/sharxearch/searxng
+ExecStart=/usr/bin/docker compose --profile ${SHARXEARCH_COMPOSE_PROFILE} up -d --remove-orphans
+# the vpn profile covers both instances, so removing the VPN config also stops its container
+ExecStop=/usr/bin/docker compose --profile vpn down
+EnvironmentFile=-/etc/sharxearch/searxng.env
+Environment=SHARXEARCH_COMPOSE_PROFILE=direct
+
+[Install]
+WantedBy=multi-user.target

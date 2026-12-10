@@ -1,0 +1,1083 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Sharxearch</title>
+<link rel="search" type="application/opensearchdescription+xml" title="Sharxearch" href="/opensearch.xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/logo.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+  :root {
+    --bg: #0e1116; --panel: #161b22; --line: #262d37; --text: #e6e9ee; --dim: #8b95a3;
+    --accent: #4fb3a9; --accent-2: #2b6f69; --warn: #e0a64a; --bad: #e06c6c; --link: #8ab4f8; --good: #5cb85c;
+    color-scheme: dark;
+  }
+  @media (prefers-color-scheme: light) {
+    :root { --bg: #f6f7f9; --panel: #fff; --line: #dde1e6; --text: #15191f; --dim: #5d6773;
+            --accent: #1f8a80; --accent-2: #bfe5e1; --link: #1a56c4; --good: #2e7d32; color-scheme: light; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 820px; margin: 0 auto; padding: 0 20px 60px; }
+  body.wide main { max-width: 1240px; }
+  header { padding: 16vh 0 14px; transition: padding .25s; }
+  body.has-results header { padding-top: 22px; }
+  h1 { margin: 0 0 18px; font-size: 30px; font-weight: 650; letter-spacing: -.02em; }
+  h1 span { color: var(--accent); }
+  h1 a.home { color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 12px; }
+  h1 a.home img { width: 56px; height: 56px; border-radius: 14px; transition: width .25s, height .25s; }
+  body.has-results h1 a.home img { width: 32px; height: 32px; border-radius: 8px; }
+  body.has-results h1 { font-size: 20px; margin-bottom: 12px; }
+  form#f { display: flex; gap: 8px; max-width: 780px; }
+  .box { flex: 1; display: flex; align-items: center; border-radius: 12px; border: 1px solid var(--line);
+         background: var(--panel); }
+  .box:focus-within { border-color: var(--accent); }
+  input[type=search] { flex: 1; min-width: 0; padding: 12px 16px; font-size: 17px; border: 0; background: none;
+         color: var(--text); outline: none; }
+  .cam { background: none; border: 0; color: var(--dim); cursor: pointer; padding: 0 14px; font-size: 19px; line-height: 1; }
+  .cam:hover { color: var(--accent); }
+  button.go { padding: 0 20px; border-radius: 12px; border: 0; background: var(--accent); color: #fff;
+              font-size: 15px; font-weight: 600; cursor: pointer; }
+  @media (max-width: 600px) {                 /* phones: the keyboard's search key submits */
+    button.go { display: none; }
+    main { padding: 0 14px 60px; }
+  }
+  nav.tabs { display: flex; gap: 2px; margin-top: 12px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+  nav.tabs button { background: none; border: 0; border-bottom: 2px solid transparent; color: var(--dim);
+                    padding: 7px 12px; font-size: 14px; cursor: pointer; white-space: nowrap; }
+  nav.tabs button:hover { color: var(--text); }
+  nav.tabs button.on { color: var(--text); border-bottom-color: var(--accent); }
+  .toggles { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; align-items: center; }
+  .tg { display: inline-flex; gap: 7px; align-items: center; cursor: pointer; user-select: none;
+        color: var(--dim); font-size: 13.5px; }
+  .tg input { appearance: none; width: 30px; height: 17px; border-radius: 9px; background: var(--line);
+              position: relative; cursor: pointer; transition: background .15s; margin: 0; flex: none; }
+  .tg input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 13px; height: 13px;
+                     border-radius: 50%; background: #fff; transition: left .15s; }
+  .tg input:checked { background: var(--accent); }
+  .tg input:checked::after { left: 15px; }
+  .tg input:checked + span { color: var(--text); }
+  .tg[hidden] { display: none; }
+  .tg.vpn input:checked + span::before { content: "🔒 "; }
+  .sub { display: none; gap: 8px 14px; flex-wrap: wrap; align-items: center; padding: 8px 12px; margin-top: 8px;
+         border: 1px solid var(--line); border-radius: 10px; background: var(--panel); font-size: 13.5px; color: var(--dim); }
+  .sub.on { display: flex; }
+  .sub select, .sub input[type=text] { background: var(--bg); color: var(--text); border: 1px solid var(--line);
+         border-radius: 7px; padding: 4px 8px; font-size: 13.5px; }
+  .sub .hint { flex-basis: 100%; font-size: 12.5px; }
+  .notice { margin: 12px 0 0; padding: 10px 14px; border-radius: 10px; font-size: 14px;
+            border: 1px solid var(--line); background: var(--panel); }
+  .notice.warn { border-color: var(--warn); }
+  .notice.load::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 9px;
+       border: 2px solid var(--accent); border-right-color: transparent; border-radius: 50%;
+       animation: spin .8s linear infinite; vertical-align: -1px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .meta { color: var(--dim); font-size: 13px; margin: 18px 0 6px; }
+  .variants { color: var(--dim); font-size: 13px; margin-bottom: 6px; }
+  .variants a { color: var(--accent); text-decoration: none; margin-right: 10px; }
+  details.broad { margin: 0 0 10px; font-size: 13px; color: var(--dim); border: 1px solid var(--line); border-radius: 8px;
+                  padding: 6px 10px; background: var(--panel); }
+  details.broad summary { cursor: pointer; }
+  details.broad .grp { margin: 6px 0 0; }
+  details.broad .grp b { color: var(--text); font-weight: 600; margin-right: 6px; }
+  details.broad ul { margin: 6px 0 2px; padding-left: 18px; }
+  details.broad a { color: var(--accent); text-decoration: none; }
+  .newline { margin: 0 0 8px; font-size: 13px; color: var(--good); }
+  .answer { margin: 14px 0 12px; padding: 12px 16px; border: 1px solid var(--line); border-left: 3px solid var(--accent);
+            border-radius: 8px; background: var(--panel); }
+  .answer .a { font-size: 18px; line-height: 1.4; overflow-wrap: anywhere; }
+  .answer .a.big { font-size: 24px; font-weight: 600; }
+  .answer .w, .answer .src { margin-top: 5px; font-size: 13px; color: var(--dim); overflow-wrap: anywhere; }
+  .answer .src a { color: var(--link); margin-right: 12px; }
+  .answer details { margin-top: 6px; font-size: 13px; color: var(--dim); }
+  .answer summary, details.left summary { cursor: pointer; }
+  .answer blockquote { margin: 6px 0 0; padding-left: 10px; border-left: 2px solid var(--line); }
+  .answer blockquote a { color: var(--link); }
+  .answer.wait { padding: 8px 16px; font-size: 13px; color: var(--dim); }
+  details.left { margin: 14px 0 0; font-size: 13px; color: var(--dim); }
+  details.left li.r { opacity: .75; }
+  .badge.new { background: var(--good); color: #fff; }
+  button.like { background: none; border: 1px solid transparent; border-radius: 10px; cursor: pointer; font-size: 13px;
+                padding: 0 5px; filter: grayscale(1); opacity: .55; }
+  button.like:hover { opacity: 1; }
+  button.like.on { filter: none; opacity: 1; border-color: var(--accent); }
+  button.like.down.on { border-color: var(--warn); }
+  .dmenu { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0 2px; padding: 7px 9px;
+           border: 1px solid var(--line); border-radius: 9px; background: var(--panel); font-size: 13px; color: var(--dim); }
+  .dmenu button { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px;
+                  padding: 3px 9px; font-size: 12.5px; cursor: pointer; }
+  .dmenu button.on { border-color: var(--warn); background: var(--warn); color: #000; }
+  .dmenu .lbl { flex-basis: 100%; }
+  li.r.disliked { opacity: .45; }
+  li.r.disliked p, li.r.disliked .x, li.r.disliked .thumb { display: none; }
+  li.r.demoted { opacity: .7; }
+  .grid .cell.disliked { opacity: .3; }
+  .grid .cell.demoted { opacity: .6; }
+  .parsed { margin: 0 0 8px; font-size: 13px; color: var(--dim); }
+  .parsed b { color: var(--text); font-weight: 600; }
+  .parsed button { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 8px;
+                   padding: 0 7px; margin: 0 3px; font-size: 12.5px; cursor: pointer; }
+  .grid .cell .nb { position: absolute; top: 6px; right: 6px; }
+  ol { list-style: none; padding: 0; margin: 0; }
+  li.r { padding: 12px 0; border-bottom: 1px solid var(--line); display: flex; gap: 14px; }
+  li.r .body { flex: 1; min-width: 0; }
+  li.r .u { color: var(--dim); font-size: 12.5px; display: flex; gap: 8px; align-items: center; overflow: hidden; }
+  li.r .u .d { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .badge { font-size: 11px; padding: 0 6px; border-radius: 6px; background: var(--accent-2); color: var(--text);
+           white-space: nowrap; flex: none; }
+  .badge.k-news, .badge.k-paper { background: #6b4fa8; color: #fff; }
+  .badge.k-expert, .badge.k-health, .badge.k-file { background: #2b6f69; color: #fff; }
+  .badge.k-reference, .badge.k-book { background: #4a5566; color: #fff; }
+  .badge.k-reddit, .badge.k-patent { background: #b8461b; color: #fff; }
+  .badge.k-stackexchange, .badge.k-opendir { background: #a8691b; color: #fff; }
+  .badge.k-forum, .badge.k-host, .badge.k-maker { background: #5b6b2e; color: #fff; }
+  .badge.k-craigslist { background: #5a2d82; color: #fff; }
+  .badge.k-ebay { background: #0064d2; color: #fff; }
+  .age { font-size: 12px; color: var(--warn); white-space: nowrap; flex: none; }
+  li.r a.t { display: block; color: var(--link); font-size: 17px; text-decoration: none; margin: 2px 0; }
+  li.r a.t:hover { text-decoration: underline; }
+  li.r p { margin: 0; color: var(--dim); font-size: 14px; }
+  li.r .x { margin-top: 3px; font-size: 13px; color: var(--dim); display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  li.r .x a { color: var(--accent); }
+  li.r .price { color: var(--good); font-weight: 650; font-size: 15px; }
+  li.r .thumb { flex: none; width: 160px; height: 90px; border-radius: 8px; overflow: hidden; background: var(--panel);
+                position: relative; display: block; }
+  li.r .thumb.sq { width: 96px; height: 96px; }
+  li.r .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  li.r .thumb .len { position: absolute; right: 5px; bottom: 5px; background: #000c; color: #fff; font-size: 11.5px;
+                     padding: 0 5px; border-radius: 4px; }
+  li.r .blk { margin-left: auto; background: none; border: 0; color: var(--dim); cursor: pointer; font-size: 12px;
+              opacity: 0; transition: opacity .15s; }
+  li.r:hover .blk { opacity: 1; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+  .grid .cell { background: var(--panel); border-radius: 9px; overflow: hidden; cursor: zoom-in; position: relative;
+                display: block; color: inherit; text-decoration: none; -webkit-touch-callout: default; }
+  .grid .cell img { width: 100%; height: 160px; object-fit: cover; display: block; background: var(--line); }
+  .grid .cell .cap { padding: 5px 8px; font-size: 12px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .grid .cell .m { position: absolute; top: 6px; left: 6px; }
+  .badge.same { background: var(--good); color: #fff; } .badge.similar { background: var(--warn); color: #111; }
+  .viewer { position: fixed; inset: 0; background: #000e; display: none; align-items: center; justify-content: center;
+            flex-direction: column; gap: 12px; z-index: 9; padding: 20px; touch-action: pinch-zoom; }
+  .viewer.on { display: flex; }
+  .viewer .vimg { display: block; -webkit-touch-callout: default; }
+  .viewer img { max-width: 92vw; max-height: 66vh; border-radius: 6px; display: block; }
+  .viewer .vinfo { color: #ddd; font-size: 14px; text-align: center; max-width: 92vw; }
+  .viewer .vinfo .vt { margin-bottom: 6px; overflow-wrap: anywhere; }
+  .viewer .vinfo a { color: #8ab4f8; margin: 0 8px; }
+  .viewer .vacts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 8px 0 4px; }
+  .viewer .vacts button { background: #ffffff1a; color: #eee; border: 1px solid #ffffff33; border-radius: 16px;
+                          padding: 5px 12px; font: inherit; font-size: 13.5px; cursor: pointer; }
+  .viewer .vmeta { color: #aaa; font-size: 12.5px; }
+  .viewer .vnav { position: absolute; top: 50%; transform: translateY(-50%); background: #0008; color: #fff; border: 0;
+                  width: 44px; height: 64px; font-size: 30px; border-radius: 8px; cursor: pointer; }
+  .viewer .vnav.prev { left: 8px; } .viewer .vnav.next { right: 8px; }
+  .viewer .vnav[disabled] { opacity: .25; cursor: default; }
+  .viewer .vclose { position: absolute; top: 10px; right: 12px; background: none; border: 0; color: #fff;
+                    font-size: 26px; cursor: pointer; }
+  @media (hover: none) { .viewer .vnav { display: none; } }   /* phones: swipe instead */
+  .similar-of { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 14px 0 0; padding: 10px 14px;
+                border-left: 3px solid var(--accent); background: var(--panel); border-radius: 6px; font-size: 14px; }
+  .similar-of img { width: 64px; height: 64px; object-fit: cover; border-radius: 6px; flex: none; }
+  .similar-of > div { flex: 1 1 220px; min-width: 0; }
+  .similar-of button { margin-left: auto; background: none; border: 1px solid var(--line); color: var(--text);
+                       border-radius: 8px; padding: 4px 10px; cursor: pointer; flex: none; }
+  footer#conn { max-width: 820px; margin: 0 auto; padding: 0 20px 24px; color: var(--dim); font-size: 12px; }
+  .handoff { margin: 14px 0 4px; padding: 10px 14px; border: 1px dashed var(--line); border-radius: 10px; font-size: 14px; }
+  .handoff a { color: var(--link); }
+  .handoff p { margin: 2px 0 0; color: var(--dim); font-size: 13px; }
+  .described { margin: 14px 0 0; padding: 10px 14px; border-left: 3px solid var(--accent); background: var(--panel);
+               border-radius: 6px; font-size: 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .chips button { background: var(--panel); border: 1px solid var(--line); color: var(--dim); border-radius: 14px;
+                  padding: 2px 10px; font-size: 12.5px; cursor: pointer; }
+  .chips button.on { border-color: var(--accent); color: var(--text); }
+  .pager { display: flex; justify-content: center; gap: 10px; margin-top: 20px; }
+  .pager button { background: var(--panel); color: var(--text); border: 1px solid var(--line);
+                  padding: 6px 16px; border-radius: 8px; cursor: pointer; }
+  /* chat */
+  .chat { margin-top: 16px; display: flex; flex-direction: column; gap: 14px; }
+  .msg { padding: 10px 14px; border-radius: 12px; max-width: 100%; white-space: pre-wrap; word-wrap: break-word; }
+  .msg.user { background: var(--accent-2); align-self: flex-end; max-width: 80%; }
+  .msg.assistant { background: var(--panel); border: 1px solid var(--line); }
+  .msg.assistant code { background: var(--bg); padding: 0 4px; border-radius: 4px; }
+  .msg .srcs { margin-top: 8px; font-size: 12.5px; color: var(--dim); white-space: normal; }
+  .msg .srcs a { color: var(--accent); margin-right: 10px; text-decoration: none; }
+  .msg sup a { color: var(--accent); text-decoration: none; }
+  form.reply { display: flex; gap: 8px; margin-top: 6px; }
+  form.reply textarea { flex: 1; resize: vertical; min-height: 46px; padding: 10px 14px; border-radius: 12px; font: inherit;
+                        border: 1px solid var(--line); background: var(--panel); color: var(--text); }
+  .drop { position: fixed; inset: 0; border: 4px dashed var(--accent); background: #4fb3a922; display: none;
+          align-items: center; justify-content: center; font-size: 22px; z-index: 8; pointer-events: none; }
+  body.dragging .drop { display: flex; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1><a class="home" href="/" title="Sharxearch home"><img src="/logo.png" alt=""><b class="name">Sharx<span>earch</span></b></a></h1>
+    <form id="f" action="/search" method="get" autocomplete="off">
+      <input type="hidden" name="tab" id="tab-field" value="all">
+      <div class="box">
+        <input type="search" id="q" name="q" placeholder="Search privately…" autofocus>
+        <button class="cam" type="button" id="cam" title="Search by image (stays on your server)">📷</button>
+        <input type="file" id="file" accept="image/*" hidden>
+      </div>
+      <button class="go" type="submit">Search</button>
+    </form>
+    <nav class="tabs" id="tabs">
+      <button data-tab="all">All</button><button data-tab="images">Images</button>
+      <button data-tab="videos">Videos</button><button data-tab="news">News</button>
+      <button data-tab="research">Research</button><button data-tab="files">Files</button>
+      <button data-tab="shopping">Shopping</button><button data-tab="chat">Chat</button><button data-tab="pc" hidden>My PC</button>
+    </nav>
+    <div class="toggles">
+      <label class="tg vpn"><input type="checkbox" data-pref="vpn"><span>Search through VPN</span></label>
+      <label class="tg"><input type="checkbox" data-pref="spam"><span>Filter SEO spam</span></label>
+      <label class="tg" data-only="all images videos news" title="Adds AI-chosen synonyms, related terms, disambiguations and word forms to the search (small uncensored local model). See what it added under “Advanced” above the results.">
+        <input type="checkbox" data-pref="broaden"><span>Broaden search (AI)</span></label>
+      <label class="tg" data-only="all images videos news" title="Questions in plain English are also searched as keywords, and words that only phrase the question (is, there, how, any…) don't count toward relevance. With this on, the small local model reads the question too.">
+        <input type="checkbox" data-pref="understand"><span>Understand questions (AI)</span></label>
+      <label class="tg" data-only="all" title="Solves math and word problems. For a question with a simple answer, shows one line that several independent sources agree on, with links. Shows nothing when it isn't sure.">
+        <input type="checkbox" data-pref="answers"><span>Short answers</span></label>
+      <label class="tg" data-only="all news" title="Reads the result pages before listing them (through the VPN when that's on) and leaves out dead pages, questions nobody answered and pages about something else. Adds a few seconds.">
+        <input type="checkbox" data-pref="check"><span>Check pages first</span></label>
+      <label class="tg" data-only="all"><input type="checkbox" data-pref="assistant"><span>Search assistant</span></label>
+      <label class="tg" id="dns-vpn" hidden title="The tailnet DNS cache on this PC looks names up through the search server's VPN instead of encrypted Quad9. Keeps the search VM running while your devices use it.">
+        <input type="checkbox"><span>DNS through VPN</span></label>
+      <button type="button" id="clear-hist" class="cam" style="font-size:12.5px;padding:0;margin-left:auto"
+              title="Deletes your search history, suggestions and new-result tracking on the server (thumbs-ups are kept)">Clear my history</button>
+    </div>
+    <div class="sub" id="broaden-opts">
+      <span>Broaden with</span>
+      <label class="tg"><input type="checkbox" data-pref="x_synonyms"><span>Synonyms</span></label>
+      <label class="tg"><input type="checkbox" data-pref="x_rephrase"><span>Parallel &amp; similar terms</span></label>
+      <label class="tg"><input type="checkbox" data-pref="x_clarify"><span>Disambiguations</span></label>
+      <label class="tg"><input type="checkbox" data-pref="x_wildcards"><span>Word forms &amp; wildcards</span></label>
+    </div>
+    <div class="sub" id="assist-opts">
+      <span class="hint">The assistant drops AI/SEO spam from the results.</span>
+      <label class="tg"><input type="checkbox" data-pref="rank"><span>AI relevance sort</span></label>
+    </div>
+    <div class="sub" id="files-opts">
+      <span>File type</span>
+      <select id="ft"></select>
+      <input type="text" id="ft-custom" placeholder="extensions, e.g. stl, 3mf" size="18" hidden>
+      <span class="hint">File searches query each file host separately and pace requests per engine to avoid rate limits,
+        so they take longer (often 10–30 s). Per-site result limits are off on this tab.</span>
+    </div>
+    <div class="sub" id="shopping-opts">
+      <span>Near</span><input type="text" id="loc" placeholder="zip code or city, ST" size="16">
+      <select id="radius"><option>10</option><option>25</option><option selected>50</option><option>100</option><option>250</option></select><span>miles</span>
+      <label class="tg"><input type="checkbox" data-pref="specialty"><span>Niche vendors &amp; for-sale forums</span></label>
+      <span class="hint">Location is only what you type here (used for Craigslist and tax estimates). Prices, shipping,
+        minimum orders and tax are best-effort estimates from listing text.</span>
+    </div>
+    <div class="sub" id="pc-opts">
+      <label class="tg"><input type="checkbox" data-pref="pc_ai"><span>AI-assisted (understands plain-language requests)</span></label>
+      <span id="pc-status"></span>
+      <button type="button" id="pc-rescan" class="cam" style="font-size:12.5px;padding:0">Rescan now</button>
+      <span class="hint">Searches the files on your PC (only your own devices can see this tab). Downloads come to this
+        device through the Tailscale tunnel.</span>
+    </div>
+    <div class="sub" id="chat-opts">
+      <label class="tg"><input type="checkbox" data-pref="chat_web"><span>Look up web results for each question</span></label>
+      <button type="button" id="chat-new" class="cam" style="font-size:13px;padding:0">New conversation</button>
+    </div>
+    <div id="notices"></div>
+  </header>
+  <section id="out"></section>
+</main>
+<footer id="conn"></footer>
+<div class="viewer" id="viewer" role="dialog" aria-label="Image preview">
+  <button type="button" class="vclose" aria-label="Close">✕</button>
+  <button type="button" class="vnav prev" aria-label="Previous image">‹</button>
+  <a class="vimg" target="_blank" rel="noreferrer noopener"><img alt=""></a>
+  <button type="button" class="vnav next" aria-label="Next image">›</button>
+  <div class="vinfo"></div>
+</div>
+<div class="drop">Drop an image to search with it</div>
+<script>
+const DEFAULTS = { pc_ai: true, vpn: true, spam: true, assistant: false, rank: false, specialty: true, chat_web: true,
+                   x_synonyms: true, x_rephrase: true, x_clarify: true, x_wildcards: true, broaden: false, understand: true, answers: true, check: true,
+                   ft: "pdf", ft_custom: "", loc: "", radius: "50" };
+const KEY = "sharxearch.prefs.v1";
+const KIND_LABEL = { news: "news", expert: "expert", reference: "wikipedia", reddit: "reddit",
+                     stackexchange: "Q&A", forum: "forum", paper: "paper", patent: "patent", book: "book",
+                     health: "health/gov", file: "direct file", host: "file host", opendir: "open directory" };
+const SHOP_LABEL = { craigslist: "craigslist", ebay: "eBay", amazon: "Amazon", walmart: "Walmart", etsy: "Etsy",
+                     alibaba: "Alibaba", aliexpress: "AliExpress", mercari: "Mercari", target: "Target",
+                     bestbuy: "Best Buy", newegg: "Newegg", offerup: "OfferUp", forum: "forum / private seller",
+                     maker: "independent maker", shop: "store", marketplace: "Marketplace" };
+const prefs = Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem(KEY) || "{}"));
+if (!("broaden" in JSON.parse(localStorage.getItem(KEY) || "{}")))      // first visit since "Broaden search" existed
+  Object.assign(prefs, { x_synonyms: true, x_rephrase: true, x_clarify: true, x_wildcards: true });
+const BROADEN_TABS = ["all", "images", "videos", "news"];
+const $ = s => document.querySelector(s);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls;
+                                  if (text != null) e.textContent = text; return e; };
+let page = 1, tab = "all", lastData = null, shopFilter = null;
+let chat = JSON.parse(sessionStorage.getItem("sharxearch.chat") || "[]");
+
+function save() { localStorage.setItem(KEY, JSON.stringify(prefs)); }
+document.querySelectorAll("[data-pref]").forEach(e => {
+  e.checked = !!prefs[e.dataset.pref];
+  e.addEventListener("change", () => {
+    prefs[e.dataset.pref] = e.checked; save(); syncUI();
+    if (e.dataset.pref === "assistant" && e.checked) warmAssistant();
+    if (["broaden", "understand"].includes(e.dataset.pref) && e.checked)
+      fetch("/api/assistant/warm?which=expand", { method: "POST" }).catch(() => {});
+  });
+});
+// owner only: the tailnet DNS cache's "DNS through VPN" switch. Asked for only through the front door
+// (me.node set) by the owner; the front door answers 404 to anyone else.
+const dnsToggle = () => fetch("/host/dns").then(r => r.ok ? r.json() : null).then(s => {
+  if (!s) return;
+  const lab = $("#dns-vpn"), box = lab.querySelector("input");
+  box.checked = !!s.vpn; lab.hidden = false;
+  box.onchange = async () => {
+    try {
+      const r = await fetch("/host/dns", { method: "POST", headers: { "Content-Type": "application/json" },
+                                          body: JSON.stringify({ vpn: box.checked }) });
+      if (!r.ok) throw 0; box.checked = !!(await r.json()).vpn;
+    } catch { box.checked = !box.checked; notice("Couldn't change the DNS setting.", "warn"); }
+  };
+}).catch(() => {});
+window.addEventListener("storage", e => { if (e.key === KEY) location.reload(); });
+// guests (devices shared in from another tailnet) always search through the VPN
+const vpnChosen = "vpn" in JSON.parse(localStorage.getItem(KEY) || "{}");
+const meReady = fetch("/api/me").then(r => r.json()).then(me => {
+  // which device/profile the server sees (helps when a second Tailscale profile, e.g. a secure folder, connects)
+  $("#conn").textContent = `Sharxearch ${me.version || ""} · connected` + (me.node ? ` from ${me.node}` : "")
+    + ` as ${me.role}` + (me.role === "owner" ? "" : " (own history" + (me.vpn_locked ? ", VPN always on)" : ")"));
+  if (me.role === "owner" && me.node) { dnsToggle(); pcTab(); }   // owner-only features live in the front door
+  if (me.vpn_setup === false && !me.vpn_locked && !vpnChosen) {
+    prefs.vpn = false; document.querySelector('[data-pref="vpn"]').checked = false;
+  }
+  if (!me.vpn_locked) return;
+  const v = document.querySelector('[data-pref="vpn"]');
+  prefs.vpn = true; v.checked = true; v.disabled = true;
+  v.nextElementSibling.textContent = "Search through VPN (always on for guests)";
+}).catch(() => {});
+
+// ---- per-tab options
+fetch("/api/file-types").then(r => r.json()).then(groups => {
+  const s = $("#ft");
+  for (const [g, exts] of Object.entries(groups)) {
+    const og = el("optgroup"); og.label = g;
+    og.append(new Option(`All ${g} (${exts.join(", ")})`, g));
+    exts.forEach(x => og.append(new Option("." + x, x)));
+    s.append(og);
+  }
+  s.append(new Option("Any file type", "")); s.append(new Option("Custom extensions…", "custom"));
+  s.value = prefs.ft; if (s.value !== prefs.ft) s.value = "pdf";
+  $("#ft-custom").value = prefs.ft_custom; syncUI();
+}).catch(() => {});
+$("#ft").onchange = () => { prefs.ft = $("#ft").value; save(); syncUI(); };
+$("#ft-custom").onchange = () => { prefs.ft_custom = $("#ft-custom").value; save(); };
+$("#loc").value = prefs.loc; $("#radius").value = prefs.radius;
+$("#loc").onchange = () => { prefs.loc = $("#loc").value.trim(); save(); };
+$("#radius").onchange = () => { prefs.radius = $("#radius").value; save(); };
+$("#clear-hist").onclick = async () => {
+  if (!confirm("Delete your search history, suggestions and new-result tracking on the server? Thumbs-ups are kept. (Other people's history isn't affected.)")) return;
+  await fetch("/api/history", { method: "DELETE" }); notice("Your search history was cleared.");
+};
+$("#chat-new").onclick =() => { chat = []; saveChat(); if (tab === "chat") renderChat(); };
+
+function syncUI() {
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
+  document.querySelectorAll("[data-only]").forEach(e => e.style.display = e.dataset.only.split(" ").includes(tab) ? "" : "none");
+  $("#assist-opts").classList.toggle("on", tab === "all" && prefs.assistant);
+  $("#broaden-opts").classList.toggle("on", BROADEN_TABS.includes(tab) && prefs.broaden);
+  $("#files-opts").classList.toggle("on", tab === "files");
+  $("#ft-custom").hidden = $("#ft").value !== "custom";
+  $("#shopping-opts").classList.toggle("on", tab === "shopping");
+  $("#chat-opts").classList.toggle("on", tab === "chat");
+  $("#pc-opts").classList.toggle("on", tab === "pc");
+  if (tab === "pc") pcStatus();
+  document.body.classList.toggle("wide", tab === "images");
+  $("#q").placeholder = { chat: "Ask anything…", images: "Search images, or drop / paste one…", files: "What file are you looking for?",
+                          shopping: "What are you shopping for?", research: "Papers, patents, books, health info…" }[tab] || "Search privately…";
+}
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
+  tab = b.dataset.tab; page = 1; syncUI();
+  const q = $("#q").value.trim();
+  if (tab === "chat") { updateURL("", true); clearNotices(); renderChat(); }
+  else if (q) search(q); else { updateURL("", true); $("#out").replaceChildren(); }
+});
+
+function notice(text, cls = "") { const d = el("div", "notice " + cls, text); $("#notices").append(d); return d; }
+function clearNotices() { $("#notices").replaceChildren(); }
+
+async function assistantState(which = "assist") {
+  try { return (await (await fetch("/api/assistant/status?which=" + which)).json()).state; } catch { return "unavailable"; }
+}
+async function warmAssistant() {
+  if (await assistantState() === "not-loaded")
+    fetch("/api/search?" + new URLSearchParams({ q: "warmup", vpn: 0, assistant: 1, expand: "synonyms", spam: 0 })).catch(() => {});
+}
+
+function params(q) {
+  const p = { q, page, tab, vpn: +prefs.vpn, spam: +prefs.spam };
+  if (tab === "all") Object.assign(p, { rank: +prefs.rank, assistant: +prefs.assistant, answers: +prefs.answers });
+  if (tab === "all" || tab === "news") p.check = +prefs.check;
+  if (BROADEN_TABS.includes(tab)) p.understand = +prefs.understand;
+  if (BROADEN_TABS.includes(tab) && prefs.broaden) {
+    const expand = ["synonyms", "rephrase", "clarify", "wildcards"].filter(k => prefs["x_" + k]);
+    if (expand.length) Object.assign(p, { broaden: 1, expand: expand.join(",") });
+  }
+  if (tab === "files") p.ft = prefs.ft === "custom" ? prefs.ft_custom : prefs.ft;
+  if (tab === "shopping") Object.assign(p, { loc: prefs.loc, radius: prefs.radius, specialty: +prefs.specialty });
+  return new URLSearchParams(p);
+}
+function updateURL(q, push) {
+  const u = new URLSearchParams(); if (q) u.set("q", q); if (tab !== "all") u.set("tab", tab); if (page > 1) u.set("page", page);
+  const url = (q || tab !== "all" ? "/search?" : "/") + u;
+  push ? history.pushState(null, "", url) : history.replaceState(null, "", url);
+}
+
+async function search(q, push = true) {
+  q = q.trim(); if (!q) return;
+  if (tab === "chat") { $("#q").value = ""; return ask(q); }
+  if (tab === "pc") return pcSearch(q, push);
+  $("#q").value = q; document.title = q + " – Sharxearch";
+  updateURL(q, push);
+  clearNotices(); $("#out").replaceChildren(); shopFilter = null; beforeSimilar = null;
+  document.body.classList.add("has-results");
+  let loading;
+  if (tab === "all" && prefs.assistant) {
+    const st = await assistantState();
+    if (st === "not-loaded") loading = notice("Loading the search assistant model — your search will run as soon as it's ready…", "load");
+    else if (st === "unavailable" || st === "missing") notice("Search assistant is offline (LM Studio not reachable) — searching without it.", "warn");
+  }
+  if (BROADEN_TABS.includes(tab) && prefs.broaden && !loading) {
+    const st = await assistantState("expand");
+    if (st === "not-loaded") loading = notice("Loading the broaden-search model — your search will run as soon as it's ready…", "load");
+    else if (st === "unavailable" || st === "missing") notice("Broaden search is offline (model not available in LM Studio) — searching your own words only.", "warn");
+  }
+  if (!loading) loading = notice({ files: "Searching file hosts (paced to avoid rate limits)…",
+                                   shopping: "Checking stores, eBay and local listings…" }[tab]
+                                 || (prefs.check && ["all", "news"].includes(tab) ? "Searching and checking the pages…" : "Searching…"), "load");
+  let data;
+  for (let attempt = 0; ; attempt++) {
+    try { data = await (await fetch("/api/search?" + params(q))).json(); }
+    catch { loading.remove(); notice("Search server unreachable.", "warn"); return; }
+    if (data.error !== "starting" || attempt >= 25) break;
+    loading.textContent = "Starting the search server…";       // it was asleep; the front door is waking it
+    await new Promise(r => setTimeout(r, 3000));
+  }
+  loading.remove();
+  if (!data.results) { (data.notices || ["Search failed."]).forEach(n => notice(n, "warn")); return; }
+  show(data);
+}
+
+function show(data) {
+  (data.notices || []).forEach(n => notice(n, "warn"));
+  lastData = data;
+  ({ images: renderImages, videos: renderList, shopping: renderList }[data.tab] || renderList)(data);
+}
+
+// ---- short answer (math, or one line that independent sources agree on)
+function answerBox(a) {
+  const box = el("div", "answer"), fromPages = a.kind === "sources";
+  box.append(el("div", "a" + (fromPages ? "" : " big"), (a.approx ? "≈ " : "") + a.text));
+  if (a.working) box.append(el("div", "w", (a.kind === "word" ? "Worked out as " : "") + a.working));
+  if (a.note) box.append(el("div", "w", a.note));
+  const src = el("div", "src"); if (fromPages) src.append("Sources: ");
+  const link = s => { const l = el("a", "", fromPages ? s.domain : s.title); l.href = s.url; l.title = s.title;
+                      l.rel = "noreferrer noopener"; l.target = "_blank"; return l; };
+  (a.sources || []).forEach(s => src.append(link(s)));
+  box.append(src);
+  if (fromPages) {
+    const d = el("details"); d.append(el("summary", "", "What they say"));
+    a.sources.forEach(s => { const b = el("blockquote", "", `“${s.quote}” `); b.append(link(s)); d.append(b); });
+    box.append(d);
+  }
+  return box;
+}
+function answerSlot(d) {
+  if (d.answer) return answerBox(d.answer);
+  if (!d.answer_id) return null;
+  const slot = el("div", "answer wait", "Checking whether the sources agree on a short answer…");
+  fetch("/api/answer/" + d.answer_id).then(r => r.json()).then(({ answer }) => {
+    delete d.answer_id; d.answer = answer;
+    answer ? slot.replaceWith(answerBox(answer)) : slot.remove();
+  }).catch(() => slot.remove());
+  return slot;
+}
+// results that were left out after their pages were read, and why
+function leftOut(d) {
+  if (!d.left_out?.length) return null;
+  const n = {}; d.left_out.forEach(r => n[r.why] = (n[r.why] || 0) + 1);
+  const box = el("details", "left");
+  box.append(el("summary", "", `${d.left_out.length} left out after checking: `
+    + Object.entries(n).map(([w, c]) => `${c} ${w}`).join(" · ") + " · Show"));
+  const ol = el("ol"); d.left_out.forEach(r => ol.append(resultItem(r, d, ol))); box.append(ol);
+  return box;
+}
+
+// ---- common pieces
+function metaLine(d, extra = "") {
+  const f = el("div");
+  f.append(el("div", "meta", `${d.results.length} results · ${(d.took_ms / 1000).toFixed(1)} s · ${d.vpn ? "via VPN" : "direct"}` + extra));
+  if (d.since) {
+    const when = new Date(d.since * 1000).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+    f.append(el("div", "newline", d.new_count
+      ? `${d.new_count} new result${d.new_count > 1 ? "s" : ""} since you last ran this search (${when}), shown first.`
+      : `Nothing new and relevant since you last ran this search (${when}).`));
+  }
+  const pl = parsedLine(d); if (pl) f.append(pl);
+  const b = broadenBox(d); if (b) f.append(b);
+  return f;
+}
+// how a plain-English question was searched, and the words you muted for this search (tap ✕ to undo)
+function parsedLine(d) {
+  const p = d.parsed; if (!p) return null;
+  const f = el("div", "parsed");
+  if (p.keywords) { f.append("Also searched as "); f.append(el("b", "", p.keywords)); }
+  if (p.ignored && p.ignored.length) f.append(` · not matched on their own: ${p.ignored.join(", ")}`);
+  if (p.ai) f.append(" · read by the local model");
+  if (p.muted && p.muted.length) {
+    f.append(" · you muted: ");
+    for (const w of p.muted) {
+      const b = el("button", "", w + " ✕"); b.type = "button"; b.title = `Count “${w}” again for this search`;
+      b.onclick = async () => {
+        await fetch("/api/mute", { method: "POST", headers: { "Content-Type": "application/json" },
+                                   body: JSON.stringify({ q: d.q, word: w, on: false }) }).catch(() => {});
+        search(d.q, false);
+      };
+      f.append(b);
+    }
+  }
+  return f;
+}
+// what "Broaden search" added, behind an Advanced dropdown
+function broadenBox(d) {
+  const b = d.broadened; if (!b) return null;
+  const box = el("details", "broad");
+  box.append(el("summary", "", `Broadened with AI: ${b.queries.length} extra search${b.queries.length === 1 ? "" : "es"} · Advanced`));
+  const groups = [["Synonyms", b.synonyms], ["Parallel & similar", b.related], ["Disambiguations", b.disambiguations],
+                  ["Word forms & wildcards", b.word_forms]];
+  for (const [label, items] of groups) {
+    if (!items || !items.length) continue;
+    const g = el("div", "grp"); g.append(el("b", "", label), items.join(", ")); box.append(g);
+  }
+  if (b.queries.length) {
+    const ul = el("ul");
+    for (const x of b.queries) {
+      const li = el("li"), a = el("a", "", x.query); a.href = "#";
+      a.onclick = e => { e.preventDefault(); page = 1; search(x.query); };
+      li.append(a); if (x.reason) li.append(" — " + x.reason); ul.append(li);
+    }
+    box.append(el("div", "grp", "Also searched (tap to search one on its own):"), ul);
+  }
+  box.append(el("div", "grp", "Model: " + b.model));
+  return box;
+}
+// thumbs-up: "good fit for this search" (remembered for this query on this tab, shown first next time)
+function likeBtn(r, d) {
+  const b = el("button", "like" + (r.liked ? " on" : ""), "👍"); b.type = "button";
+  b.title = r.liked ? "You marked this a good fit for this search (tap to undo)" : "Good fit for this search";
+  b.onclick = async e => {
+    e.preventDefault(); e.stopPropagation();
+    if (!r.key || !d.q) return;
+    const want = !r.liked;
+    try {
+      const res = await fetch("/api/vote", { method: "POST", headers: { "Content-Type": "application/json" },
+                                             body: JSON.stringify({ tab: d.tab, q: d.q, key: r.key, vote: want ? 1 : 0 }) });
+      if (!res.ok) throw new Error(res.status);
+      r.liked = want; b.classList.toggle("on", want);
+      if (want && (r.disliked || r.demoted)) { r.disliked = false; r.demoted = false; markResult(r); }
+      b.title = want ? "You marked this a good fit for this search (tap to undo)" : "Good fit for this search";
+      document.querySelectorAll(`.grid a.cell[data-key="${CSS.escape(r.key)}"] .nb.liked`).forEach(x => x.hidden = !want);
+    } catch { notice("Couldn't save that thumbs-up.", "warn"); }
+  };
+  return b;
+}
+// thumbs-down: why it's a bad result. "Not relevant" sinks it for this search; "focused on the wrong word"
+// also mutes the word(s) you pick for this search; "low-quality site" sinks that site in all your searches.
+function vote(d, r, vote, reason = "", words = []) {
+  return fetch("/api/vote", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ tab: d.tab, q: d.q, key: r.key, vote, reason, words, page: r.url }) })
+    .then(res => { if (!res.ok) throw new Error(res.status); });
+}
+function markResult(r) {
+  document.querySelectorAll(`[data-key="${CSS.escape(r.key)}"]`).forEach(x => {
+    x.classList.toggle("disliked", !!r.disliked); x.classList.toggle("demoted", !!r.demoted);
+    x.querySelectorAll("button.like.down").forEach(b => b.classList.toggle("on", !!r.disliked));
+  });
+}
+function dislikeBtn(r, d, host) {
+  const b = el("button", "like down" + (r.disliked ? " on" : ""), "👎"); b.type = "button";
+  b.title = "Bad result for this search…";
+  b.onclick = async e => {
+    e.preventDefault(); e.stopPropagation();
+    if (!r.key || !d.q) return;
+    const open = host().querySelector(".dmenu"); if (open) { open.remove(); return; }
+    if (r.disliked) {                                     // tap again: take the thumbs-down back
+      try { await vote(d, r, 0); r.disliked = false; markResult(r); } catch { notice("Couldn't undo that.", "warn"); }
+      return;
+    }
+    const m = el("div", "dmenu"); m.append(el("span", "lbl", "What's wrong with it?"));
+    const done = (text) => { m.replaceChildren(el("span", "", text)); setTimeout(() => m.remove(), 2500); };
+    const irr = el("button", "", "Not relevant"); irr.type = "button";
+    irr.onclick = async () => {
+      try { await vote(d, r, -1, "irrelevant"); r.disliked = true; r.liked = false; markResult(r);
+            done("Thanks: it'll sink to the bottom of this search."); } catch { notice("Couldn't save that.", "warn"); }
+    };
+    const ww = el("button", "", "Focused on the wrong word…"); ww.type = "button";
+    ww.onclick = () => {
+      const words = [...new Set((d.q.toLowerCase().match(/[a-z0-9]+/g) || []).filter(w => w.length > 1))];
+      const pick = new Set();
+      m.replaceChildren(el("span", "lbl", "Which word(s) shouldn't it focus on?"));
+      for (const w of words) {
+        const c = el("button", "", w); c.type = "button";
+        c.onclick = () => { pick.has(w) ? pick.delete(w) : pick.add(w); c.classList.toggle("on", pick.has(w)); };
+        m.append(c);
+      }
+      const ok = el("button", "", "Mute and search again"); ok.type = "button";
+      ok.onclick = async () => {
+        if (!pick.size) return;
+        try { await vote(d, r, -1, "wrong-word", [...pick]); search(d.q, false); }
+        catch { notice("Couldn't save that.", "warn"); }
+      };
+      m.append(ok);
+    };
+    const site = r.domain || new URL(r.url).hostname;
+    const low = el("button", "", `Low-quality site (${site})`); low.type = "button";
+    low.title = "Sinks this site below other results in all your searches. Undo with 👎 on any of its results.";
+    low.onclick = async () => {
+      try { await vote(d, r, -1, "low-quality"); r.disliked = true; r.demoted = true; markResult(r);
+            done(`${site} will rank below other results in your searches.`); } catch { notice("Couldn't save that.", "warn"); }
+    };
+    m.append(irr, ww, low);
+    host().append(m);
+  };
+  return b;
+}
+function pager(d) {
+  if (!d.results.length) return el("div");
+  const pg = el("div", "pager");
+  if (page > 1) { const b = el("button", "", "← Previous"); b.onclick = () => { page--; search(d.q); }; pg.append(b); }
+  const n = el("button", "", "More results →"); n.onclick = () => { page++; search(d.q); }; pg.append(n);
+  return pg;
+}
+function fmtSize(n) { if (!n) return null; const u = ["B", "KB", "MB", "GB"]; let i = 0;
+  while (n >= 1024 && i < 3) { n /= 1024; i++; } return n.toFixed(i ? 1 : 0) + " " + u[i]; }
+const money = v => "$" + Number(v).toLocaleString(undefined, { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 });
+
+function blockBtn(r, list) {
+  const blk = el("button", "blk", "block " + r.domain);
+  blk.onclick = async () => {
+    if (!confirm(`Never show results from ${r.domain}?`)) return;
+    await fetch("/api/blacklist", { method: "POST", headers: { "Content-Type": "application/json" },
+                                    body: JSON.stringify({ domain: r.domain, reason: "user" }) });
+    list.querySelectorAll("li").forEach(x => { if (x.dataset.domain === r.domain) x.remove(); });
+  };
+  return blk;
+}
+
+function renderList(d) {
+  const out = $("#out"); out.replaceChildren();
+  const ans = answerSlot(d); if (ans) out.append(ans);
+  out.append(metaLine(d, d.news ? " · newest first (last day, week, month)" : d.tab === "files" && d.queries
+                         ? ` · ${d.queries} paced queries` : d.where ? ` · near ${d.where.label}` : ""));
+
+  if (d.tab === "shopping") {
+    const shops = [...new Set(d.results.map(r => r.shop))];
+    if (shops.length > 1) {
+      const c = el("div", "chips");
+      const mk = (label, val) => { const b = el("button", shopFilter === val ? "on" : "", label);
+        b.onclick = () => { shopFilter = shopFilter === val ? null : val; renderList(d); }; c.append(b); };
+      mk("All", null); shops.forEach(s => mk(SHOP_LABEL[s] || s, s)); out.append(c);
+    }
+  }
+  const ol = el("ol");
+  for (const r of d.results) {
+    if (shopFilter && r.shop !== shopFilter) continue;
+    ol.append(resultItem(r, d, ol));
+  }
+  out.append(ol);
+  const lo = leftOut(d); if (lo) out.append(lo);
+  for (const h of d.handoffs || []) {
+    const box = el("div", "handoff"); const a = el("a", "", h.title); a.href = h.url; a.rel = "noreferrer noopener"; a.target = "_blank";
+    box.append(a, el("p", "", h.snippet)); out.append(box);
+  }
+  out.append(pager(d));
+}
+
+function resultItem(r, d, ol) {
+  const li = el("li", "r" + (r.disliked ? " disliked" : "") + (r.demoted ? " demoted" : "")); li.dataset.domain = r.domain;
+  if (r.key) li.dataset.key = r.key;
+  if (r.thumb) {
+    const a = el("a", "thumb" + (d.tab === "shopping" ? " sq" : "")); a.href = r.url; a.rel = "noreferrer noopener";
+    const img = el("img"); img.loading = "lazy"; img.src = r.thumb; img.alt = ""; img.onerror = () => a.remove();
+    a.append(img); if (r.length) a.append(el("span", "len", r.length)); li.append(a);
+  }
+  const body = el("div", "body");
+  const u = el("div", "u"); u.append(el("span", "d", r.url));
+  const kind = d.tab === "shopping" ? r.shop : r.kind;
+  const label = d.tab === "shopping" ? SHOP_LABEL[kind] : KIND_LABEL[kind];
+  if (label) u.append(el("span", "badge k-" + kind, label));
+  if (r.ext) u.append(el("span", "badge k-file", "." + r.ext));
+  if (r.age) u.append(el("span", "age", r.age));
+  if (r.source === "local") u.append(el("span", "badge", "index"));
+  if (r.new) u.append(el("span", "badge new", "new"));
+  if (r.why) u.append(el("span", "badge", r.why));
+  if (r.demoted) u.append(el("span", "badge", "low quality (you)"));
+  if (r.key) u.append(likeBtn(r, d), dislikeBtn(r, d, () => body));
+  u.append(blockBtn(r, ol));
+  const a = el("a", "t", r.title || r.url); a.href = r.url; a.rel = "noreferrer noopener";
+  body.append(u, a);
+  const x = el("div", "x");
+  if (d.tab === "shopping") {
+    if (r.price != null) x.append(el("span", "price", money(r.price) + (r.price_max ? "–" + money(r.price_max) : "")));
+    x.append(el("span", "", r.shipping == null ? "shipping not listed" : r.shipping === 0 ? "free shipping" : "+" + money(r.shipping) + " shipping"));
+    if (r.moq) x.append(el("span", "", "min. order " + r.moq));
+    if (r.est_tax != null) x.append(el("span", "", `est. tax ${money(r.est_tax)} (${r.tax_note})`));
+    else if (r.tax_note) x.append(el("span", "", r.tax_note));
+    if (r.est_total != null && (r.shipping != null || r.est_tax != null)) x.append(el("span", "", "≈ " + money(r.est_total) + " total"));
+    if (r.location) x.append(el("span", "", "📍 " + r.location));
+  }
+  if (d.tab === "research") {
+    if (r.authors) x.append(el("span", "", r.authors));
+    if (r.journal) x.append(el("span", "", r.journal));
+    if (r.doi) { const l = el("a", "", "doi:" + r.doi); l.href = "https://doi.org/" + r.doi; l.rel = "noreferrer noopener"; x.append(l); }
+    if (r.pdf) { const l = el("a", "", "PDF"); l.href = r.pdf; l.rel = "noreferrer noopener"; x.append(l); }
+    if (r.isbn) x.append(el("span", "", "ISBN " + [].concat(r.isbn).join(", ")));
+  }
+  if (d.tab === "files") {
+    if (r.download) { const l = el("a", "", "⬇ direct download"); l.href = r.download; l.rel = "noreferrer noopener"; x.append(l); }
+    if (r.size) x.append(el("span", "", fmtSize(r.size)));
+    if (r.ctype) x.append(el("span", "", r.ctype));
+  }
+  if (d.tab === "videos" && r.author) x.append(el("span", "", r.author));
+  body.append(el("p", "", r.snippet || ""));
+  if (x.childNodes.length) body.append(x);
+  li.append(body);
+  return li;
+}
+
+// ---- images
+let viewList = [], viewAt = -1, beforeSimilar = null, skipPop = false;
+function renderImages(d) {
+  const out = $("#out"); out.replaceChildren();
+  if (d.similar_to) {
+    const s = d.similar_to, b = el("div", "similar-of");
+    if (s.thumb) { const i = el("img"); i.src = s.thumb; i.alt = ""; b.append(i); }
+    const t = el("div");
+    t.append(el("strong", "", s.mode === "copies" ? "Other sites with this image" : "Images similar to this one"));
+    if (s.title) t.append(el("div", "", s.title));
+    if (s.searched?.length) t.append(el("div", "hint", "Searched for: " + s.searched.join(" · ")
+      + (s.thumb ? " · compared with the original by perceptual hash" : "")));
+    b.append(t);
+    if (beforeSimilar) {
+      const back = el("button", "", "← Back to results"); back.type = "button";
+      back.onclick = () => { const p = beforeSimilar; beforeSimilar = null; clearNotices(); lastData = p;
+                             $("#q").value = p.q || ""; renderImages(p); };
+      b.append(back);
+    }
+    out.append(b);
+  }
+  if (d.described) {
+    const b = el("div", "described"); b.append(el("strong", "", "Your image: "), d.described);
+    if (d.visible_text) b.append(el("div", "", "Text in image: " + d.visible_text));
+    b.append(el("div", "", "Searched for: " + d.q + " · matches are compared to your image by perceptual hash")); out.append(b);
+  }
+  out.append(metaLine(d));
+  const g = el("div", "grid");
+  viewList = d.results.filter(r => r.thumb);
+  viewList.forEach((r, i) => {
+    r._bad = false;
+    // a real link to the page: long-press on a phone gives "Open in new tab"; a plain tap opens the preview
+    const c = el("a", "cell" + (r.disliked ? " disliked" : "") + (r.demoted ? " demoted" : ""));
+    c.href = r.url; c.target = "_blank"; c.rel = "noreferrer noopener";
+    if (r.key) c.dataset.key = r.key;
+    const img = el("img"); img.loading = "lazy"; img.src = r.thumb; img.alt = r.title || "";
+    img.onerror = () => { r._bad = true; c.remove(); };
+    c.append(img, el("div", "cap", (r.resolution ? r.resolution + " · " : "") + r.domain));
+    if (r.match) c.append(el("span", "badge m " + r.match, r.match === "same" ? "same image" : "similar"));
+    if (r.new) c.append(el("span", "badge nb new", "new"));
+    const lk = el("span", "badge nb liked", "👍"); lk.hidden = !r.liked || r.new; c.append(lk);
+    c.title = r.title || "";
+    c.addEventListener("click", e => {
+      if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;   // new tab/window as usual
+      e.preventDefault(); view(i);
+    });
+    g.append(c);
+  });
+  out.append(g); out.append(pager(d));
+}
+function view(i) {
+  const r = viewList[i]; if (!r) return;
+  viewAt = i;
+  const v = $("#viewer"), img = v.querySelector("img"), link = v.querySelector(".vimg");
+  img.src = r.img || r.thumb; img.alt = r.title || "";
+  img.onerror = () => { if (r.thumb && img.src !== new URL(r.thumb, location.href).href) img.src = r.thumb; };
+  link.href = r.url; link.title = "Open the page (long-press for more)";
+  const info = v.querySelector(".vinfo"); info.replaceChildren(el("div", "vt", r.title || ""));
+  const page = el("a", "", "Visit page"); page.href = r.url; page.rel = "noreferrer noopener"; page.target = "_blank";
+  const full = el("a", "", "Open image"); full.href = r.img || r.thumb; full.target = "_blank"; full.rel = "noreferrer noopener";
+  const acts = el("div", "vacts");
+  const sim = el("button", "", "Similar images"); sim.type = "button"; sim.onclick = () => similar(r, "similar");
+  const cps = el("button", "", "Other sites with this image"); cps.type = "button"; cps.onclick = () => similar(r, "copies");
+  acts.append(likeBtn(r, lastData || {}), dislikeBtn(r, lastData || {}, () => info), sim, cps);
+  const n = viewList.filter(x => !x._bad).length, pos = viewList.slice(0, i + 1).filter(x => !x._bad).length;
+  const meta = [`${pos} / ${n}`, r.resolution, r.format, r.domain].filter(Boolean).join(" · ");
+  info.append(page, full, acts, el("div", "vmeta", meta));
+  v.querySelector(".prev").disabled = step(-1) < 0; v.querySelector(".next").disabled = step(1) < 0;
+  for (const k of [step(1), step(-1)]) if (k >= 0) new Image().src = viewList[k].img || viewList[k].thumb;   // preload
+  if (!v.classList.contains("on")) {
+    v.classList.add("on");
+    history.pushState({ viewer: true }, "", location.href);    // phone back button closes the preview
+  }
+}
+function step(d) {           // index of the next/previous image that loaded, or -1
+  for (let k = viewAt + d; k >= 0 && k < viewList.length; k += d) if (!viewList[k]._bad) return k;
+  return -1;
+}
+function closeViewer(toSimilar = false) {
+  const v = $("#viewer"); if (!v.classList.contains("on")) return;
+  v.classList.remove("on"); v.querySelector("img").removeAttribute("src");
+  if (!history.state?.viewer) return;
+  if (toSimilar) history.replaceState({ similar: true }, "", location.href);   // back returns to the results
+  else { skipPop = true; history.back(); }
+}
+async function similar(r, mode) {
+  closeViewer(true);
+  const p = { mode, title: r.title || "", q: lastData?.q || $("#q").value.trim(), page_url: r.url };
+  const signed = r.img && r.img.startsWith("/api/img?") ? new URLSearchParams(r.img.split("?")[1]) : null;
+  Object.assign(p, signed ? { u: signed.get("u"), v: signed.get("v"), s: signed.get("s") }
+                          : { u: r.img_url || r.url, v: +prefs.vpn, s: "" });
+  const th = r.thumb && r.thumb.startsWith("/api/img?") ? new URLSearchParams(r.thumb.split("?")[1]) : null;
+  if (th && th.get("v") === String(p.v)) Object.assign(p, { t: th.get("u"), ts: th.get("s") });   // fallback if the full image is refused
+  if (lastData && !lastData.similar_to) beforeSimilar = lastData;
+  clearNotices(); $("#out").replaceChildren(); window.scrollTo(0, 0);
+  const loading = notice(mode === "copies" ? "Looking for other sites that carry this image and comparing each one…"
+                                           : "Finding similar images and comparing them with this one…", "load");
+  let data;
+  try { const res = await fetch("/api/image-similar?" + new URLSearchParams(p));
+        data = await res.json(); if (!res.ok) throw new Error(data.detail || res.status); }
+  catch (e) { loading.remove(); notice("Couldn't search for that image: " + e.message, "warn");
+              if (beforeSimilar) renderImages(lastData = beforeSimilar); return; }
+  loading.remove(); show(data);
+}
+{
+  const v = $("#viewer");
+  v.addEventListener("click", e => { if (e.target === v || e.target.closest(".vclose")) closeViewer(); });
+  v.querySelector(".prev").onclick = () => { const k = step(-1); if (k >= 0) view(k); };
+  v.querySelector(".next").onclick = () => { const k = step(1); if (k >= 0) view(k); };
+  // swipe left/right for the next/previous image, swipe down to close (one finger only, so pinch-zoom still works)
+  let t0 = null;
+  v.addEventListener("touchstart", e => { t0 = e.touches.length === 1 && (window.visualViewport?.scale ?? 1) <= 1.01
+    ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() } : null; }, { passive: true });
+  v.addEventListener("touchmove", e => { if (e.touches.length > 1) t0 = null; }, { passive: true });
+  v.addEventListener("touchend", e => {
+    if (!t0) return;
+    const p = e.changedTouches[0], dx = p.clientX - t0.x, dy = p.clientY - t0.y, dt = Date.now() - t0.t; t0 = null;
+    if (dt > 900) return;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > 1.4 * Math.abs(dy)) { const k = step(dx < 0 ? 1 : -1); if (k >= 0) view(k); }
+    else if (dy > 90 && dy > 1.4 * Math.abs(dx)) closeViewer();
+  });
+}
+document.addEventListener("keydown", e => {
+  if (!$("#viewer").classList.contains("on")) return;
+  if (e.key === "Escape") closeViewer();
+  else if (e.key === "ArrowRight") { const k = step(1); if (k >= 0) view(k); }
+  else if (e.key === "ArrowLeft") { const k = step(-1); if (k >= 0) view(k); }
+});
+
+async function imageSearch(file) {
+  if (!file || !file.type.startsWith("image/")) return;
+  tab = "images"; page = 1; syncUI(); updateURL("", true);
+  clearNotices(); $("#out").replaceChildren(); document.body.classList.add("has-results");
+  const loading = notice("Describing your image with the local model, then searching and comparing results…", "load");
+  const fd = new FormData(); fd.append("file", file); fd.append("q", $("#q").value.trim()); fd.append("vpn", +prefs.vpn);
+  let data;
+  try { const r = await fetch("/api/image-search", { method: "POST", body: fd });
+        data = await r.json(); if (!r.ok) throw new Error(data.detail || r.status); }
+  catch (e) { loading.remove(); notice("Image search failed: " + e.message, "warn"); return; }
+  loading.remove(); if (data.q) { $("#q").value = data.q; updateURL(data.q, false); }
+  show(data);
+}
+$("#cam").onclick = () => $("#file").click();
+$("#file").onchange = () => { imageSearch($("#file").files[0]); $("#file").value = ""; };
+let dragDepth = 0;
+document.addEventListener("dragenter", e => { if ([...e.dataTransfer.types].includes("Files")) { dragDepth++; document.body.classList.add("dragging"); } });
+document.addEventListener("dragleave", () => { if (--dragDepth <= 0) { dragDepth = 0; document.body.classList.remove("dragging"); } });
+document.addEventListener("dragover", e => e.preventDefault());
+document.addEventListener("drop", e => { e.preventDefault(); dragDepth = 0; document.body.classList.remove("dragging");
+  imageSearch(e.dataTransfer.files[0]); });
+document.addEventListener("paste", e => { const f = [...(e.clipboardData?.files || [])].find(f => f.type.startsWith("image/"));
+  if (f) { e.preventDefault(); imageSearch(f); } });
+
+// ---- chat
+function saveChat() { sessionStorage.setItem("sharxearch.chat", JSON.stringify(chat)); }
+function mdLite(text, sources) {
+  // escape first, then a few safe markdown forms; [n] citations link only to the sources we were given
+  let h = text.replace(/<think>[\s\S]*?(<\/think>|$)/g, "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  h = h.replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>").replace(/`([^`\n]+)`/g, "<code>$1</code>");
+  h = h.replace(/\[(\d{1,2})\]/g, (m, n) => { const s = (sources || [])[n - 1];
+    return s && /^https?:\/\//.test(s.url) ? `<sup><a href="${s.url.replace(/"/g, "%22")}" rel="noreferrer noopener" target="_blank">[${n}]</a></sup>` : m; });
+  return h.trim();
+}
+function renderChat() {
+  document.body.classList.add("has-results");
+  const out = $("#out"); out.replaceChildren();
+  const box = el("div", "chat");
+  if (!chat.length) box.append(el("div", "meta", "Chat with the local model about anything. With web lookup on, each question is searched first and the answer cites the results. Nothing leaves your server except those searches."));
+  for (const m of chat) box.append(msgEl(m));
+  out.append(box);
+  const f = el("form", "reply"); const ta = el("textarea"); ta.placeholder = chat.length ? "Follow up…" : "Ask anything…";
+  const b = el("button", "go", "Send"); b.type = "submit"; f.append(ta, b);
+  ta.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); f.requestSubmit(); } });
+  f.onsubmit = e => { e.preventDefault(); const t = ta.value.trim(); if (t) { ta.value = ""; ask(t); } };
+  out.append(f); if (chat.length) ta.focus();
+}
+function msgEl(m) {
+  const d = el("div", "msg " + m.role);
+  if (m.role === "assistant") { d.innerHTML = mdLite(m.content, m.sources) || "…"; }
+  else d.textContent = m.content;
+  if (m.sources && m.sources.length) {
+    const s = el("div", "srcs"); s.append("Sources: ");
+    m.sources.forEach((x, i) => { const a = el("a", "", `[${i + 1}] ${x.title.slice(0, 50)}`); a.href = x.url; a.rel = "noreferrer noopener"; a.target = "_blank"; s.append(a); });
+    d.append(s);
+  }
+  return d;
+}
+async function ask(text) {
+  tab = "chat"; syncUI(); updateURL("", false); clearNotices();
+  chat.push({ role: "user", content: text }); const reply = { role: "assistant", content: "", sources: [] };
+  chat.push(reply); renderChat();
+  const box = $(".chat"); let node = box.lastElementChild;
+  if (prefs.chat_web) node.textContent = "Searching the web…";
+  const msgs = chat.slice(0, -1).map(m => ({ role: m.role, content: m.content }));
+  try {
+    const r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" },
+                                         body: JSON.stringify({ messages: msgs, web: prefs.chat_web, vpn: prefs.vpn }) });
+    const reader = r.body.getReader(); const dec = new TextDecoder(); let buf = "";
+    while (true) {
+      const { value, done } = await reader.read(); if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i; while ((i = buf.indexOf("\n\n")) >= 0) {
+        const chunk = buf.slice(0, i); buf = buf.slice(i + 2);
+        const ev = (chunk.match(/^event: (.*)$/m) || [])[1]; const data = JSON.parse((chunk.match(/^data: (.*)$/m) || [, "null"])[1]);
+        if (ev === "sources") { reply.sources = data; if (!reply.content) node.textContent = "Thinking…"; }
+        else if (ev === "delta") {
+          reply.content += data; const n = msgEl(reply); node.replaceWith(n); node = n;
+          n.scrollIntoView({ block: "end" });
+        }
+        else if (ev === "notice" || ev === "error") notice(data, "warn");
+      }
+    }
+  } catch (e) { notice("Chat failed: " + e.message, "warn"); }
+  if (!reply.content) chat.splice(-2, 2); saveChat(); renderChat();
+}
+
+// A real GET form submit (not just JS) is what lets browsers - Android Chrome in particular - offer
+// Sharxearch as a search engine. Chat stays in-page.
+// ---- My PC (owner only: the front door answers /pc/* only for the owner's own devices)
+const pcTab = () => fetch("/pc/status").then(r => { if (r.ok) $('[data-tab="pc"]').hidden = false; }).catch(() => {});
+function fmtDate(t) { return new Date(t * 1000).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }); }
+async function pcStatus() {
+  try {
+    const s = await (await fetch("/pc/status")).json();
+    $("#pc-status").textContent = s.state === "never-run" ? "Index not built yet (first scan starts a few minutes after logon)"
+      : s.state === "checking-files" ? `All files listed · checking for damaged files ${Number(s.checks_done || 0).toLocaleString()} / ${Number(s.checks_total || 0).toLocaleString()}`
+      : s.state === "reading-pdfs" ? `All files listed · reading PDF first pages ${Number(s.pdfs_done || 0).toLocaleString()} / ${Number(s.pdfs_total || 0).toLocaleString()}`
+      : s.running || s.state === "scanning" ? `Indexing… ${Number(s.seen || 0).toLocaleString()} files checked${s.root ? " on " + s.root : ""}`
+      : `${Number(s.total || 0).toLocaleString()} files indexed (${Number(s.with_text || 0).toLocaleString()} with text) · updated ${fmtDate(s.finished)}`;
+  } catch { $("#pc-status").textContent = ""; }
+}
+$("#pc-rescan").onclick = async () => { await fetch("/pc/rescan", { method: "POST" }); pcStatus(); };
+async function pcSearch(q, push) {
+  $("#q").value = q; document.title = q + " – My PC – Sharxearch"; updateURL(q, push);
+  clearNotices(); $("#out").replaceChildren(); document.body.classList.add("has-results");
+  const loading = notice(prefs.pc_ai ? "Asking the local model what to look for, then searching your files…" : "Searching your files…", "load");
+  let d;
+  try { const r = await fetch("/pc/search?" + new URLSearchParams({ q, ai: +prefs.pc_ai })); d = await r.json(); if (!r.ok) throw 0; }
+  catch { loading.remove(); notice("My PC search isn't available.", "warn"); return; }
+  loading.remove(); if (d.notice) notice(d.notice, "warn");
+  const out = $("#out");
+  const p = d.plan || {};
+  const bits = [];
+  if (p.keywords && p.keywords.length) bits.push("looked for: " + p.keywords.join(", "));
+  if (p.extensions && p.extensions.length) bits.push("types: " + p.extensions.join(", "));
+  if (p.modified_after || p.modified_before) bits.push("modified " + [p.modified_after && "after " + p.modified_after, p.modified_before && "before " + p.modified_before].filter(Boolean).join(" and "));
+  if (p.path_contains) bits.push("in folders matching “" + p.path_contains + "”");
+  out.append(el("div", "meta", `${d.results.length} files` + (bits.length ? " · " + bits.join(" · ") : "")));
+  if (d.results.length) {
+    const askBtn = el("button", "go", "Ask about these files"); askBtn.style.cssText = "padding:6px 14px;margin:4px 0 10px";
+    const ans = el("div", "msg assistant"); ans.hidden = true;
+    askBtn.onclick = () => pcAsk(q, ans, askBtn); out.append(askBtn, ans);
+  }
+  const ol = el("ol");
+  for (const r of d.results) {
+    const li = el("li", "r"); const body = el("div", "body");
+    const u = el("div", "u"); u.append(el("span", "d", r.dir));
+    if (r.ext) u.append(el("span", "badge k-file", "." + r.ext));
+    if (r.problem) { const [sev, why] = r.problem.split("|"); const b = el("span", "badge", sev === "broken" ? "⚠ damaged" : "⚠ may be damaged");
+      b.title = why; b.style.background = sev === "broken" ? "#c0392b" : "#b9770e"; b.style.color = "#fff"; u.append(b); }
+    const a = el("a", "t", r.name); a.href = "/pc/file?id=" + r.id; a.setAttribute("download", r.name);
+    body.append(u, a);
+    if (r.snip && r.has_text) body.append(el("p", "", r.snip));
+    const x = el("div", "x"); x.append(el("span", "", fmtSize(r.size) || "0 B"), el("span", "", "modified " + fmtDate(r.mtime)));
+    const dl = el("a", "", "⬇ download to this device"); dl.href = "/pc/file?id=" + r.id; dl.setAttribute("download", r.name); x.append(dl);
+    body.append(x); li.append(body); ol.append(li);
+  }
+  out.append(ol);
+  if (!d.results.length) out.append(el("div", "meta", "Nothing found. If the first scan is still running, try again later."));
+}
+async function pcAsk(q, box, btn) {
+  btn.disabled = true; box.hidden = false; box.textContent = "Reading the best matches…";
+  let text = "", sources = [];
+  try {
+    const r = await fetch("/pc/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q }) });
+    const reader = r.body.getReader(), dec = new TextDecoder(); let buf = "";
+    while (true) {
+      const { value, done } = await reader.read(); if (done) break;
+      buf += dec.decode(value, { stream: true }); let i;
+      while ((i = buf.indexOf("\n\n")) >= 0) {
+        const chunk = buf.slice(0, i); buf = buf.slice(i + 2);
+        const ev = (chunk.match(/^event: (.*)$/m) || [])[1], data = JSON.parse((chunk.match(/^data: (.*)$/m) || [, "null"])[1]);
+        if (ev === "sources") sources = data.map(s => ({ title: s.name, url: "/pc/file?id=" + s.id }));
+        else if (ev === "delta") { text += data; box.innerHTML = mdLite(text, sources) || "…"; }
+        else if (ev === "error") notice(data, "warn");
+      }
+    }
+  } catch (e) { notice("Ask failed: " + e.message, "warn"); }
+  if (sources.length) { const s = el("div", "srcs"); s.append("Files: ");
+    sources.forEach((x, i) => { const a = el("a", "", `[${i + 1}] ${x.title}`); a.href = x.url; a.setAttribute("download", x.title); s.append(a); }); box.append(s); }
+  btn.disabled = false;
+}
+
+$("#f").addEventListener("submit", e => {
+  if (tab === "chat" || !$("#q").value.trim()) { e.preventDefault(); if (tab === "chat") search($("#q").value); return; }
+  $("#tab-field").value = tab;
+  if (tab === "all") $("#tab-field").disabled = true;      // keep plain /search?q= URLs for the default tab
+});
+function fromURL() {
+  const u = new URLSearchParams(location.search);
+  page = Math.max(1, +u.get("page") || 1);
+  tab = ["all", "images", "videos", "news", "research", "files", "shopping", "chat", "pc"].includes(u.get("tab")) ? u.get("tab") : "all";
+  syncUI();
+  if (tab === "chat") { renderChat(); return; }
+  if (u.get("q")) { if (vpnChosen) search(u.get("q"), false); else meReady.then(() => search(u.get("q"), false)); }
+  else { document.body.classList.remove("has-results"); $("#out").replaceChildren(); clearNotices(); }
+}
+window.addEventListener("popstate", () => {
+  if (skipPop) { skipPop = false; return; }                                // our own back() after closing the preview
+  const v = $("#viewer");
+  if (v.classList.contains("on")) { v.classList.remove("on"); return; }   // back closed the preview
+  if (beforeSimilar && tab === "images") {                                 // back from similar/copies results
+    const p = beforeSimilar; beforeSimilar = null; clearNotices(); lastData = p; renderImages(p); return;
+  }
+  fromURL();
+});
+fromURL();
+</script>
+</body>
+</html>

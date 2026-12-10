@@ -1,0 +1,7 @@
+[Unit]
+Description=Sharxearch VPN egress watchdog
+After=sharxearch-vpn.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/sharxearch/vpn/sharxearch-vpn-watchdog.sh

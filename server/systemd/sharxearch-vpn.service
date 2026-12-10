@@ -1,0 +1,15 @@
+[Unit]
+Description=Sharxearch VPN egress namespace
+ConditionPathExists=/etc/sharxearch/vpn.conf
+After=network-online.target
+Wants=network-online.target
+Before=sharxearch-searxng.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=true
+ExecStart=/opt/sharxearch/vpn/sharxearch-vpn-up.sh
+ExecStop=/opt/sharxearch/vpn/sharxearch-vpn-down.sh
+
+[Install]
+WantedBy=multi-user.target

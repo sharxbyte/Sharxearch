@@ -1,0 +1,25 @@
+[Unit]
+Description=Sharxearch search orchestrator
+After=network-online.target sharxearch-searxng.service
+Wants=network-online.target
+
+[Service]
+User=sharxearch
+Group=sharxearch
+WorkingDirectory=/opt/sharxearch/orchestrator
+Environment=SHARXEARCH_DATA=/var/lib/sharxearch
+EnvironmentFile=-/etc/sharxearch/orchestrator.env
+ExecStart=/opt/sharxearch/venv/bin/uvicorn sharxearch.app:app --host 127.0.0.1 --port 38510 --no-server-header --proxy-headers --forwarded-allow-ips 127.0.0.1 --no-access-log
+Restart=on-failure
+MemoryMax=1G
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/sharxearch
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+
+[Install]
+WantedBy=multi-user.target

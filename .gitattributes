@@ -1,0 +1,10 @@
+* text=auto
+server/** text=auto eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+gradlew text eol=lf
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.png binary
+*.ico binary
+*.jar binary

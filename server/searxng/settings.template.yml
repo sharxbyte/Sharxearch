@@ -1,0 +1,50 @@
+use_default_settings: true
+general:
+  instance_name: "sharxearch"
+  enable_metrics: false
+server:
+  secret_key: "__SECRET__"
+  limiter: false
+  public_instance: false
+  image_proxy: false
+  method: "GET"
+search:
+  safe_search: 0
+  autocomplete: ""
+  formats: [html, json]
+engines:
+  - name: mojeek
+    disabled: false
+  - name: bing
+    disabled: false
+  - name: brave
+    disabled: false
+  - name: yahoo
+    disabled: false
+  - name: startpage
+    disabled: false
+  - name: wikipedia
+    disabled: false
+  # Images tab
+  - name: openverse
+    disabled: false
+  - name: flickr
+    disabled: false
+  # Videos tab
+  - name: odysee
+    disabled: false
+  - name: rumble
+    disabled: false
+  # Research tab (scholarly APIs + books)
+  - name: crossref
+    disabled: false
+  - name: openalex
+    disabled: false
+  - name: openlibrary
+    disabled: false
+    categories: [books]        # it's also "general" upstream; slow there (10 s timeouts on every web search)
+    timeout: 6.0
+outgoing:
+  request_timeout: 4.0
+  max_request_timeout: 8.0
+  useragent_suffix: ""
