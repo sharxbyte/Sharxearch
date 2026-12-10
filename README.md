@@ -2,24 +2,19 @@
 
 # Sharxearch
 
-A private search engine that runs on your own Windows PC. It asks several search engines for you, checks the pages before
-listing them, and keeps no logs of what you searched for. It can also search the files on your PC, clean them up,
-and serve your phone and other devices over your own private network.
+A private search engine hosted on your own Windows PC. Apart from relying on the scraping of other search engines and listing the results, it searches independently and filters results from SEO spam pages. and keeps no logs of what you searched for. It can also search the files on your PC, and sharxearch file manager can help clean up disk space, find redundant files, unused files, or just help you locate files across multiple disks, frequently faster and more accurately than windows search. it hosts an independent index of your files, can sort and group them intelligently, and can even allow remote access to your files from your other devices over your own private network.
 
 These were programmed using Visual Studio Code, with the assistance of Claude Code.
 
 ## What it does
 
 - **Search tabs:** All, Images, Videos, News, Research, Files, Shopping and Chat, plus My PC for your own files.
-- **Checks pages first:** reads up to 30 results before listing them. It leaves out dead pages, off-topic pages and questions
-  nobody answered, and tells you how many and why.
+- **Checks pages first:** reviews the top 30 results for relevence before listing them. It leaves out dead pages, off-topic pages and
 - **Short answers:** one line, "Sources suggest …", with the sources linked. It appears only when independent sources agree
   and a second check passes. Otherwise you just get the results.
-- **Math:** typed math, percentages, unit conversions and equations are calculated by code. Word problems are answered only
-  when two separate solutions match.
 - **VPN per search:** one switch sends searches through your VPN provider (any WireGuard config). If the tunnel is down, the
   search fails; it never falls back to your own connection.
-- **Your feedback counts:** thumbs-up, thumbs-down, "focused on the wrong word", and blocked sites.
+- **locally hosted agent learns based on your feedback and will adjust future searches based on your up and downvotes
 - **Runs only while in use:** the search server lives in a small virtual machine that starts when someone searches and stops
   after 30 idle minutes.
 
